@@ -14,6 +14,7 @@ class LighthouseGameController {
             beamTargetAngle: -0.12,
             beamPulse: 0,
             seaOffset: 0,
+            cloudOffset: 0,
             keys: new Set()
         };
 
@@ -106,6 +107,7 @@ class LighthouseGameController {
         state.beamAngle += (state.beamTargetAngle - state.beamAngle) * Math.min(1, deltaTime * 0.006);
         state.beamPulse += deltaTime * 0.0015;
         state.seaOffset += deltaTime * 0.015;
+        state.cloudOffset += deltaTime * 0.004;
     }
 
     drawSky() {
@@ -125,11 +127,43 @@ class LighthouseGameController {
             context.arc(x, y, index % 3 === 0 ? 2 : 1, 0, Math.PI * 2);
             context.fill();
         }
+
+        context.fillStyle = "rgba(255, 220, 155, 0.18)";
+        context.beginPath();
+        context.arc(170, 120, 68, 0, Math.PI * 2);
+        context.fill();
+
+        context.fillStyle = "#f4daa2";
+        context.beginPath();
+        context.arc(170, 120, 42, 0, Math.PI * 2);
+        context.fill();
+
+        this.drawCloud(260 + (this.gameState.cloudOffset % 1100), 145, 1);
+        this.drawCloud(720 + (this.gameState.cloudOffset * 0.7 % 1200), 85, 0.72);
+        this.drawCloud(1120 + (this.gameState.cloudOffset * 0.45 % 1300), 190, 0.58);
+    }
+
+    drawCloud(x, y, scale) {
+        const context = this.context;
+        context.save();
+        context.translate(x % (this.width + 300), y);
+        context.scale(scale, scale);
+        context.fillStyle = "rgba(226, 241, 247, 0.32)";
+        context.beginPath();
+        context.arc(-55, 10, 34, 0, Math.PI * 2);
+        context.arc(-18, -2, 46, 0, Math.PI * 2);
+        context.arc(26, 8, 38, 0, Math.PI * 2);
+        context.arc(62, 16, 28, 0, Math.PI * 2);
+        context.fill();
+        context.restore();
     }
 
     drawSea() {
         const context = this.context;
-        context.fillStyle = "#123f61";
+        const seaGradient = context.createLinearGradient(0, 485, 0, this.height);
+        seaGradient.addColorStop(0, "#1d607f");
+        seaGradient.addColorStop(1, "#082b44");
+        context.fillStyle = seaGradient;
         context.fillRect(0, 485, this.width, this.height - 485);
 
         context.strokeStyle = "rgba(210, 238, 249, 0.45)";
@@ -146,23 +180,180 @@ class LighthouseGameController {
             }
             context.stroke();
         }
+
+        context.fillStyle = "rgba(245, 240, 196, 0.24)";
+        context.beginPath();
+        context.moveTo(0, 505);
+        context.lineTo(410, 505);
+        context.lineTo(330, 515);
+        context.lineTo(0, 515);
+        context.closePath();
+        context.fill();
     }
 
     drawIsland() {
         const context = this.context;
-        context.fillStyle = "#364d45";
+        context.fillStyle = "#1f3b36";
         context.beginPath();
-        context.moveTo(760, 485);
-        context.bezierCurveTo(830, 410, 1040, 420, 1120, 485);
+        context.moveTo(670, 485);
+        context.bezierCurveTo(760, 385, 1125, 360, 1280, 465);
+        context.lineTo(1280, 485);
         context.closePath();
         context.fill();
 
-        context.fillStyle = "#263b35";
+        context.fillStyle = "#364d45";
         context.beginPath();
-        context.moveTo(810, 485);
-        context.bezierCurveTo(900, 445, 1015, 445, 1080, 485);
+        context.moveTo(720, 485);
+        context.bezierCurveTo(795, 405, 1035, 395, 1165, 485);
         context.closePath();
         context.fill();
+
+        context.fillStyle = "#526c4c";
+        context.beginPath();
+        context.moveTo(795, 485);
+        context.bezierCurveTo(875, 430, 1025, 425, 1125, 485);
+        context.closePath();
+        context.fill();
+
+        this.drawCoastalVegetation(800, 462, 1);
+        this.drawCoastalVegetation(1080, 445, 0.8);
+        this.drawRock(705, 492, 42, 24);
+        this.drawRock(1160, 492, 58, 30);
+        this.drawRock(1215, 501, 34, 19);
+    }
+
+    drawCoastalVegetation(x, y, scale) {
+        const context = this.context;
+        context.save();
+        context.translate(x, y);
+        context.scale(scale, scale);
+        context.strokeStyle = "#91a86a";
+        context.lineWidth = 4;
+        context.beginPath();
+        context.moveTo(0, 0);
+        context.quadraticCurveTo(-18, -28, -28, -38);
+        context.moveTo(0, 0);
+        context.quadraticCurveTo(4, -34, 12, -48);
+        context.moveTo(0, 0);
+        context.quadraticCurveTo(22, -24, 34, -30);
+        context.stroke();
+        context.restore();
+    }
+
+    drawRock(x, y, width, height) {
+        const context = this.context;
+        context.fillStyle = "#60716f";
+        context.beginPath();
+        context.moveTo(x - width / 2, y);
+        context.lineTo(x - width * 0.32, y - height);
+        context.lineTo(x + width * 0.22, y - height * 0.82);
+        context.lineTo(x + width / 2, y);
+        context.closePath();
+        context.fill();
+    }
+
+    drawPlatforms() {
+        const context = this.context;
+
+        context.fillStyle = "#5e4b3b";
+        context.fillRect(865, 462, 150, 18);
+        context.fillStyle = "#8b6c50";
+        context.fillRect(855, 452, 170, 10);
+
+        context.fillStyle = "#bcae93";
+        context.fillRect(867, 448, 146, 5);
+
+        context.strokeStyle = "#d8cfb9";
+        context.lineWidth = 4;
+        context.beginPath();
+        context.moveTo(870, 448);
+        context.lineTo(870, 408);
+        context.moveTo(1010, 448);
+        context.lineTo(1010, 408);
+        context.moveTo(870, 414);
+        context.lineTo(1010, 414);
+        context.stroke();
+
+        context.fillStyle = "#6c5540";
+        context.fillRect(884, 480, 112, 8);
+        context.fillRect(895, 488, 90, 7);
+
+        context.fillStyle = "#e3d6b7";
+        context.fillRect(900, 495, 80, 7);
+        context.fillStyle = "#7a6047";
+        context.fillRect(910, 502, 60, 7);
+
+        context.strokeStyle = "rgba(235, 225, 198, 0.55)";
+        context.lineWidth = 2;
+        for (let step = 0; step < 4; step += 1) {
+            context.beginPath();
+            context.moveTo(918 + step * 8, 509 + step * 8);
+            context.lineTo(978 - step * 8, 509 + step * 8);
+            context.stroke();
+        }
+    }
+
+    drawBuoy() {
+        const context = this.context;
+        const x = 330;
+        const y = 575 + Math.sin(this.gameState.seaOffset * 0.04) * 5;
+
+        context.fillStyle = "#e9eee9";
+        context.beginPath();
+        context.moveTo(x - 18, y);
+        context.lineTo(x - 11, y - 34);
+        context.lineTo(x + 11, y - 34);
+        context.lineTo(x + 18, y);
+        context.closePath();
+        context.fill();
+
+        context.fillStyle = "#d84b45";
+        context.fillRect(x - 12, y - 26, 24, 10);
+        context.strokeStyle = "#d84b45";
+        context.lineWidth = 3;
+        context.beginPath();
+        context.moveTo(x, y - 34);
+        context.lineTo(x, y - 49);
+        context.stroke();
+        context.beginPath();
+        context.arc(x, y - 52, 4, 0, Math.PI * 2);
+        context.fill();
+
+        context.strokeStyle = "rgba(210, 238, 249, 0.55)";
+        context.lineWidth = 2;
+        context.beginPath();
+        context.arc(x, y + 2, 33, 0.15, Math.PI - 0.15);
+        context.stroke();
+    }
+
+    drawSeabirds() {
+        const context = this.context;
+        const birds = [
+            { x: 465, y: 205, size: 1 },
+            { x: 515, y: 175, size: 0.72 },
+            { x: 555, y: 235, size: 0.58 }
+        ];
+
+        context.strokeStyle = "rgba(226, 241, 247, 0.82)";
+        context.lineWidth = 3;
+        for (const bird of birds) {
+            const x = bird.x + Math.sin(this.gameState.beamPulse * 0.35) * 6;
+            context.beginPath();
+            context.moveTo(x - 12 * bird.size, bird.y);
+            context.quadraticCurveTo(
+                x - 6 * bird.size,
+                bird.y - 7 * bird.size,
+                x,
+                bird.y
+            );
+            context.quadraticCurveTo(
+                x + 6 * bird.size,
+                bird.y - 7 * bird.size,
+                x + 12 * bird.size,
+                bird.y
+            );
+            context.stroke();
+        }
     }
 
     drawLighthouse() {
@@ -217,6 +408,9 @@ class LighthouseGameController {
         this.drawSky();
         this.drawSea();
         this.drawIsland();
+        this.drawPlatforms();
+        this.drawBuoy();
+        this.drawSeabirds();
         this.drawLighthouse();
     }
 
