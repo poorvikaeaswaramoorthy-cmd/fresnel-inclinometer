@@ -4,6 +4,16 @@ const context = canvas.getContext("2d");
 const WIDTH = canvas.width;
 const HEIGHT = canvas.height;
 
+function configureCanvasResolution() {
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = WIDTH * pixelRatio;
+    canvas.height = HEIGHT * pixelRatio;
+    context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+}
+
+configureCanvasResolution();
+window.addEventListener("resize", configureCanvasResolution);
+
 function drawSky() {
     const gradient = context.createLinearGradient(0, 0, 0, HEIGHT);
     gradient.addColorStop(0, "#071a2e");

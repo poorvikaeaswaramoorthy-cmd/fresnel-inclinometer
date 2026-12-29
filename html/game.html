@@ -7,10 +7,27 @@
     <link rel="stylesheet" href="../css/styles.css">
 </head>
 <body class="game-screen">
-    <main class="canvas-shell" aria-label="Lighthouse game screen">
-        <canvas id="lighthouse-canvas" width="1280" height="720">
-            Your browser does not support HTML5 canvas.
-        </canvas>
+    <main class="game-layout" aria-label="Lighthouse game screen">
+        <header class="game-header">
+            <div>
+                <span class="eyebrow">Fresnel Inclinometer</span>
+                <h1>Lighthouse Observation</h1>
+            </div>
+            <a class="back-link" href="index.html">Main Menu</a>
+        </header>
+
+        <section class="canvas-frame" aria-label="Lighthouse environment">
+            <div class="canvas-glow"></div>
+            <canvas id="lighthouse-canvas" width="1280" height="720">
+                Your browser does not support HTML5 canvas.
+            </canvas>
+            <div class="screen-label" aria-hidden="true">OBSERVATION SCREEN 01</div>
+        </section>
+
+        <footer class="game-footer">
+            <span>Observe the lighthouse beam</span>
+            <span>Move in a responsive 16:9 learning area</span>
+        </footer>
     </main>
 
     <script src="../js/lighthouse.js"></script>
